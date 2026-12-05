@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>How pairwise-grader works</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<style>
+  html, body { margin: 0; background: #fdfbf5; }
+  svg { display: block; }
+  text { font-family: 'Caveat', cursive; fill: #2b2b2b; }
+  .title { font-size: 52px; font-weight: 700; }
+  .sub { font-size: 30px; fill: #666; }
+  .h { font-size: 34px; font-weight: 700; }
+  .t { font-size: 28px; }
+  .s { font-size: 24px; fill: #555; }
+  .big { font-size: 40px; font-weight: 700; }
+</style>
+</head>
+<body>
+<svg id="c" width="1200" height="860" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const svg = document.getElementById('c');
+const rc = rough.svg(svg);
+const NS = 'http://www.w3.org/2000/svg';
+const BLUE = '#3b7dd8', ORANGE = '#e8862a', GREEN = '#3a9a5b', RED = '#d64545', INK = '#2b2b2b', YEL = '#fbe58a';
+
+function text(x, y, s, cls = 't', anchor = 'middle', color, parent = svg) {
+  const t = document.createElementNS(NS, 'text');
+  t.setAttribute('x', x); t.setAttribute('y', y);
+  t.setAttribute('class', cls); t.setAttribute('text-anchor', anchor);
+  if (color) t.style.fill = color;
+  t.textContent = s; parent.appendChild(t);
+}
+function box(x, y, w, h, o = {}) {
+  svg.appendChild(rc.rectangle(x, y, w, h, { roughness: 1.6, stroke: INK, strokeWidth: 2, ...o }));
+}
+function arrow(x1, y1, x2, y2, color = INK) {
+  svg.appendChild(rc.line(x1, y1, x2, y2, { stroke: color, strokeWidth: 2.5, roughness: 1.4 }));
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 16;
+  for (const d of [0.45, -0.45])
+    svg.appendChild(rc.line(x2, y2, x2 - L * Math.cos(a + d), y2 - L * Math.sin(a + d), { stroke: color, strokeWidth: 2.5, roughness: 1 }));
+}
+function card(x, y, label, color) {
+  box(x, y, 60, 70, { fill: color, fillStyle: 'hachure', hachureGap: 6, stroke: color });
+  text(x + 30, y + 48, label, 'big');
+}
+function judge(cx, cy) {
+  svg.appendChild(rc.circle(cx, cy, 64, { stroke: INK, strokeWidth: 2, fill: '#f3e3c3', fillStyle: 'solid' }));
+  svg.appendChild(rc.circle(cx - 11, cy - 6, 6, { fill: INK, fillStyle: 'solid' }));
+  svg.appendChild(rc.circle(cx + 11, cy - 6, 6, { fill: INK, fillStyle: 'solid' }));
+  svg.appendChild(rc.path(`M ${cx-12} ${cy+12} Q ${cx} ${cy+20} ${cx+12} ${cy+12}`, { stroke: INK, strokeWidth: 2 }));
+  text(cx, cy + 58, 'Claude judge', 's');
+}
+function sticky(x, y, w, h, rot) {
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('transform', `rotate(${rot} ${x + w / 2} ${y + h / 2})`);
+  g.appendChild(rc.rectangle(x, y, w, h, { fill: YEL, fillStyle: 'solid', stroke: '#c9a92c', strokeWidth: 2, roughness: 1.2 }));
+  svg.appendChild(g);
+  return g;
+}
+
+// Title
+text(600, 62, 'How pairwise-grader works', 'title');
+text(600, 100, 'Two answers to the same question. Which one is better?', 'sub');
+
+// 1. Inputs
+text(165, 150, '1. You give it', 'h');
+box(30, 170, 270, 74, { fill: '#eeeeee', fillStyle: 'solid' });
+text(165, 200, 'Question:');
+text(165, 230, 'Capital of Australia?', 's');
+box(30, 268, 270, 64, { stroke: BLUE, fill: BLUE, fillStyle: 'hachure', hachureGap: 14 });
+text(165, 310, 'A: "Canberra"');
+box(30, 356, 270, 64, { stroke: ORANGE, fill: ORANGE, fillStyle: 'hachure', hachureGap: 14 });
+text(165, 398, 'B: "Sydney"');
+
+// 2. Two rounds
+text(595, 150, '2. Judge it twice', 'h');
+box(400, 170, 390, 125, { strokeWidth: 2.5 });
+text(415, 200, 'Round 1', 't', 'start');
+card(425, 212, 'A', BLUE); card(495, 212, 'B', ORANGE);
+arrow(565, 247, 640, 247);
+judge(700, 232);
+
+box(400, 320, 390, 125, { strokeWidth: 2.5 });
+text(415, 350, 'Round 2 (swapped!)', 't', 'start');
+card(425, 362, 'B', ORANGE); card(495, 362, 'A', BLUE);
+arrow(565, 397, 640, 397);
+judge(700, 382);
+
+arrow(305, 300, 395, 245);
+arrow(305, 390, 395, 395);
+
+// 3. Agree?
+text(1010, 150, '3. Do they agree?', 'h');
+svg.appendChild(rc.polygon([[1010, 200], [1120, 280], [1010, 360], [900, 280]], { stroke: INK, strokeWidth: 2.5, fill: YEL, fillStyle: 'solid', roughness: 1.5 }));
+text(1010, 273, 'Same pick');
+text(1010, 301, 'both times?');
+arrow(795, 232, 900, 268);
+arrow(795, 382, 900, 295);
+
+// Outcomes
+text(925, 412, 'yes', 't', 'middle', GREEN);
+arrow(960, 345, 930, 452, GREEN);
+box(842, 458, 170, 96, { stroke: GREEN, strokeWidth: 3, fill: '#d9f0df', fillStyle: 'solid' });
+text(927, 500, 'Winner: A', 'big');
+text(927, 538, 'it really is better', 's');
+
+text(1100, 412, 'no', 't', 'middle', RED);
+arrow(1060, 345, 1100, 452, RED);
+box(1022, 458, 172, 96, { stroke: RED, strokeWidth: 3, fill: '#f8dcdc', fillStyle: 'solid' });
+text(1107, 500, 'Tie', 'big');
+text(1107, 528, 'judge just liked', 's');
+text(1107, 550, 'whatever came first', 's');
+
+// Sticky notes
+let g = sticky(40, 615, 520, 200, -1.5);
+text(70, 665, 'Why judge twice?', 'h', 'start', null, g);
+text(70, 712, 'AI judges often pick whichever answer', 't', 'start', null, g);
+text(70, 746, 'they read FIRST, even when it is worse.', 't', 'start', null, g);
+text(70, 788, 'Swapping A and B catches that.', 't', 'start', null, g);
+
+g = sticky(620, 615, 540, 200, 1.2);
+text(650, 665, '4. You get back', 'h', 'start', null, g);
+text(650, 712, "the winner + the judge's reasons for", 't', 'start', null, g);
+text(650, 746, 'every pair (saved in results.jsonl)', 't', 'start', null, g);
+text(650, 788, 'and a score:  A wins 2/4,  B 2/4,  ties 0/4', 't', 'start', null, g);
+</script>
+</body>
+</html>

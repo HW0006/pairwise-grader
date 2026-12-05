@@ -4,6 +4,8 @@ An LLM judge that compares two responses to the same prompt and says which is be
 
 LLM judges tend to favor whichever answer they read first. To catch that, each pair is judged twice, once as A-then-B and once as B-then-A. If both rounds pick the same answer, it wins. If they disagree, the pair is scored a tie and marked inconsistent.
 
+![How pairwise-grader works](images/how-it-works.png)
+
 ## Setup
 
 ```bash
