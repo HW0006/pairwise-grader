@@ -1,0 +1,4 @@
+{"id": "capital", "prompt": "What is the capital of Australia?", "a": "The capital of Australia is Canberra.", "b": "The capital of Australia is Sydney, its largest city."}
+{"id": "boil", "prompt": "At what temperature does water boil at sea level, in Celsius?", "a": "100 degrees.", "b": "Water boils at 100 °C at sea level (standard atmospheric pressure, 1 atm). At higher altitudes the boiling point is lower because air pressure drops."}
+{"id": "reverse", "prompt": "Write a Python function that reverses a string.", "a": "def reverse(s):\n    return s[::-1]", "b": "def reverse(s):\n    return s.reverse()"}
+{"id": "tone", "prompt": "Reply to a customer whose package arrived late.", "a": "Sorry it was late. It happens.", "b": "I'm sorry your package arrived late. I've added a $5 credit to your account, and I'm happy to help with anything else.", "rubric": "Which reply is more empathetic and more likely to keep the customer? Ignore length."}
